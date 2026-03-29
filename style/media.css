@@ -1,0 +1,40 @@
+@media (max-width: 480px) {
+  .tabs {
+    padding: 0.6rem 1rem;
+  }
+}
+@media (max-width: 600px) {
+  .toolbar {
+    padding: 0.75rem 1rem;
+    gap: 6px;
+  }
+  .selects-group {
+    flex-wrap: wrap;
+  }
+  .selects-group select {
+    flex: 1;
+    min-width: 120px;
+  }
+  .count-wrap label {
+    display: none;
+  }
+  .grid-view { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; padding: 1rem; }
+    .list-view { padding: 0.75rem 1rem; }
+    .loading-cards { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); padding: 1rem; }
+}
+@media (max-width: 400px) {
+  .btn-primary span.btn-text {
+    display: none;
+  }
+  .grid-view { grid-template-columns: 1fr; }
+    .loading-cards { grid-template-columns: 1fr; }
+}
+   @media (max-width: 500px) {
+    .row-meta { display: none; }
+    .row-sub { display: none; }
+  }
+  @media (min-width: 600px) {
+    .modal-overlay { align-items: center; padding: 20px; }
+    .modal { border-radius: var(--r2); max-height: 85vh; }
+  }
+

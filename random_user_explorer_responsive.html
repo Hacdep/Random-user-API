@@ -1,0 +1,501 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0d0f14; --surface: #161922; --surface2: #1e2230; --surface3: #252a3a;
+    --border: rgba(255,255,255,0.07); --border2: rgba(255,255,255,0.12);
+    --text: #e8eaf0; --text2: #8b90a8; --text3: #555c78;
+    --accent: #6c8bff; --accent2: #4ecca3; --accent3: #ff6b8a; --gold: #f5c842;
+    --font: 'Sora', sans-serif; --mono: 'JetBrains Mono', monospace;
+    --r: 14px; --r2: 20px;
+  }
+  body { background: var(--bg); color: var(--text); font-family: var(--font); min-height: 100vh; }
+
+  /* HEADER */
+  .header {
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 1rem;
+    position: sticky; top: 0; background: var(--bg); z-index: 100;
+  }
+  .logo { width: 36px; height: 36px; background: linear-gradient(135deg, var(--accent), var(--accent2)); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+  .header-title { flex: 1; min-width: 0; }
+  .header-title h1 { font-size: 16px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .header-title p { font-size: 11px; color: var(--text3); font-family: var(--mono); margin-top: 1px; }
+  .header-stats { display: flex; gap: 1rem; align-items: center; flex-shrink: 0; }
+  .stat-pill { display: flex; align-items: center; gap: 4px; font-size: 11px; color: var(--text2); font-family: var(--mono); }
+  .stat-pill span.val { color: var(--accent2); font-weight: 600; font-size: 13px; }
+
+  @media (max-width: 480px) {
+    .header { padding: 0.75rem 1rem; }
+    .header-stats { gap: 0.75rem; }
+    .stat-pill { font-size: 10px; }
+    .stat-pill span.val { font-size: 12px; }
+  }
+
+  /* TABS */
+  .tabs { display: flex; gap: 4px; padding: 0.75rem 1.5rem; border-bottom: 1px solid var(--border); overflow-x: auto; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab { padding: 7px 14px; border-radius: 8px; font-size: 12px; font-weight: 500; cursor: pointer; color: var(--text3); background: transparent; border: none; transition: all 0.2s; font-family: var(--font); white-space: nowrap; }
+  .tab:hover { color: var(--text2); background: var(--surface2); }
+  .tab.active { background: var(--accent); color: white; }
+  .tab .badge { display: inline-flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.15); border-radius: 10px; padding: 1px 6px; font-size: 10px; margin-left: 5px; }
+
+  @media (max-width: 480px) { .tabs { padding: 0.6rem 1rem; } }
+
+  /* TOOLBAR */
+  .toolbar { display: flex; gap: 8px; padding: 0.75rem 1.5rem; align-items: center; flex-wrap: wrap; }
+  .toolbar-row1 { display: flex; gap: 8px; width: 100%; }
+  .toolbar-row2 { display: flex; gap: 8px; width: 100%; align-items: center; }
+  .search-box { flex: 1; min-width: 0; position: relative; }
+  .search-box input { width: 100%; background: var(--surface); border: 1px solid var(--border2); border-radius: 10px; padding: 9px 14px 9px 36px; font-size: 13px; color: var(--text); font-family: var(--font); outline: none; transition: border-color 0.2s; }
+  .search-box input:focus { border-color: var(--accent); }
+  .search-box input::placeholder { color: var(--text3); }
+  .search-icon { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--text3); font-size: 14px; pointer-events: none; }
+  select { background: var(--surface); border: 1px solid var(--border2); border-radius: 10px; padding: 9px 28px 9px 12px; font-size: 12px; color: var(--text); font-family: var(--font); outline: none; cursor: pointer; appearance: none; -webkit-appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2 4l4 4 4-4' stroke='%238b90a8' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 8px center; transition: border-color 0.2s; white-space: nowrap; }
+  select:focus { border-color: var(--accent); }
+  select option { background: var(--surface2); }
+  .selects-group { display: flex; gap: 8px; flex: 1; }
+  .btn { display: inline-flex; align-items: center; gap: 5px; padding: 9px 16px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer; border: none; transition: all 0.2s; font-family: var(--font); white-space: nowrap; }
+  .btn-primary { background: var(--accent); color: white; }
+  .btn-primary:hover { background: #7a9aff; }
+  .btn-primary:active { transform: scale(0.97); }
+  .btn-ghost { background: var(--surface); color: var(--text2); border: 1px solid var(--border2); }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+  .spin { animation: spin 0.8s linear infinite; display: inline-block; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .view-toggle { display: flex; background: var(--surface); border: 1px solid var(--border2); border-radius: 10px; overflow: hidden; flex-shrink: 0; }
+  .vt-btn { padding: 9px 12px; background: transparent; border: none; color: var(--text3); cursor: pointer; font-size: 15px; transition: all 0.2s; }
+  .vt-btn.active { background: var(--surface3); color: var(--accent); }
+  .count-wrap { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .count-wrap label { font-size: 11px; color: var(--text3); white-space: nowrap; }
+
+  @media (max-width: 600px) {
+    .toolbar { padding: 0.75rem 1rem; gap: 6px; }
+    .selects-group { flex-wrap: wrap; }
+    .selects-group select { flex: 1; min-width: 120px; }
+    .count-wrap label { display: none; }
+  }
+  @media (max-width: 400px) {
+    .btn-primary span.btn-text { display: none; }
+  }
+
+  /* GRID */
+  .grid-view { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; padding: 1.25rem 1.5rem; }
+  .list-view { display: flex; flex-direction: column; gap: 8px; padding: 1rem 1.5rem; }
+
+  @media (max-width: 600px) {
+    .grid-view { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; padding: 1rem; }
+    .list-view { padding: 0.75rem 1rem; }
+  }
+  @media (max-width: 400px) {
+    .grid-view { grid-template-columns: 1fr; }
+  }
+
+  /* USER CARD */
+  .user-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r2); overflow: hidden; transition: all 0.25s; cursor: pointer; position: relative; }
+  .user-card:hover { border-color: var(--border2); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.4); }
+  .user-card.favorited { border-color: var(--gold); }
+  .card-cover { height: 72px; position: relative; }
+  .card-cover-bg { width: 100%; height: 100%; }
+  .card-avatar { position: absolute; bottom: -24px; left: 16px; width: 48px; height: 48px; border-radius: 50%; border: 3px solid var(--surface); overflow: hidden; }
+  .card-avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .fav-btn { position: absolute; top: 8px; right: 8px; width: 28px; height: 28px; background: rgba(0,0,0,0.5); border: none; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 13px; transition: all 0.2s; color: var(--text3); }
+  .fav-btn:hover { background: rgba(0,0,0,0.8); }
+  .fav-btn.active { color: var(--gold); }
+  .gender-badge { position: absolute; top: 8px; left: 8px; padding: 2px 8px; border-radius: 20px; font-size: 10px; font-weight: 600; font-family: var(--mono); }
+  .gender-male { background: rgba(108,139,255,0.2); color: var(--accent); border: 1px solid rgba(108,139,255,0.3); }
+  .gender-female { background: rgba(255,107,138,0.2); color: var(--accent3); border: 1px solid rgba(255,107,138,0.3); }
+  .card-body { padding: 32px 16px 16px; }
+  .card-name { font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 2px; }
+  .card-username { font-size: 11px; color: var(--text3); font-family: var(--mono); margin-bottom: 10px; }
+  .card-info { display: flex; flex-direction: column; gap: 5px; }
+  .info-row { display: flex; align-items: center; gap: 7px; font-size: 11px; color: var(--text2); }
+  .info-icon { font-size: 12px; width: 14px; text-align: center; flex-shrink: 0; }
+  .info-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .card-footer { padding: 10px 16px; border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+  .nat-flag { font-size: 16px; }
+  .nat-code { font-size: 10px; color: var(--text3); font-family: var(--mono); }
+  .age-badge { background: var(--surface3); border-radius: 20px; padding: 3px 10px; font-size: 11px; color: var(--text2); font-family: var(--mono); }
+
+  /* LIST ROW */
+  .user-row { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); padding: 12px 16px; display: flex; align-items: center; gap: 12px; cursor: pointer; transition: all 0.2s; }
+  .user-row:hover { border-color: var(--border2); background: var(--surface2); }
+  .user-row.favorited { border-color: var(--gold); }
+  .row-avatar { width: 40px; height: 40px; border-radius: 50%; overflow: hidden; flex-shrink: 0; border: 2px solid var(--border2); }
+  .row-avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .row-info { flex: 1; min-width: 0; }
+  .row-name { font-size: 13px; font-weight: 600; }
+  .row-sub { font-size: 11px; color: var(--text3); font-family: var(--mono); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .row-meta { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+  .row-meta span { font-size: 11px; color: var(--text2); }
+  .row-fav { width: 28px; height: 28px; background: transparent; border: none; color: var(--text3); cursor: pointer; font-size: 15px; display: flex; align-items: center; justify-content: center; transition: color 0.2s; border-radius: 50%; flex-shrink: 0; }
+  .row-fav:hover { background: var(--surface3); }
+  .row-fav.active { color: var(--gold); }
+
+  @media (max-width: 500px) {
+    .row-meta { display: none; }
+    .row-sub { display: none; }
+  }
+
+  /* MODAL */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); display: none; align-items: flex-end; justify-content: center; z-index: 1000; backdrop-filter: blur(4px); }
+  .modal-overlay.open { display: flex; }
+  .modal { background: var(--surface); border: 1px solid var(--border2); border-radius: var(--r2) var(--r2) 0 0; width: 100%; max-width: 500px; max-height: 90vh; overflow-y: auto; animation: slideUp 0.3s ease; }
+  @keyframes slideUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+  @media (min-width: 600px) {
+    .modal-overlay { align-items: center; padding: 20px; }
+    .modal { border-radius: var(--r2); max-height: 85vh; }
+  }
+
+  .modal-drag { width: 40px; height: 4px; background: var(--surface3); border-radius: 2px; margin: 12px auto 0; }
+  .modal-header { padding: 1rem 1.25rem; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+  .modal-close { width: 30px; height: 30px; background: var(--surface2); border: none; border-radius: 8px; color: var(--text2); cursor: pointer; font-size: 16px; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+  .modal-close:hover { background: var(--surface3); color: var(--text); }
+  .modal-profile { padding: 1.25rem; text-align: center; border-bottom: 1px solid var(--border); }
+  .modal-avatar { width: 72px; height: 72px; border-radius: 50%; border: 3px solid var(--border2); overflow: hidden; margin: 0 auto 10px; }
+  .modal-avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .modal-name { font-size: 18px; font-weight: 700; }
+  .modal-username { font-size: 12px; color: var(--text3); font-family: var(--mono); margin-top: 3px; }
+  .modal-body { padding: 1.25rem; }
+  .modal-section { margin-bottom: 1.25rem; }
+  .modal-section-title { font-size: 10px; color: var(--text3); font-family: var(--mono); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 8px; }
+  .modal-field { display: flex; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--border); }
+  .modal-field:last-child { border-bottom: none; }
+  .modal-field-icon { font-size: 15px; color: var(--accent); width: 18px; text-align: center; flex-shrink: 0; margin-top: 1px; }
+  .modal-field-label { font-size: 10px; color: var(--text3); margin-bottom: 2px; }
+  .modal-field-value { font-size: 13px; color: var(--text); }
+  .modal-footer { padding: 1rem 1.25rem; border-top: 1px solid var(--border); display: flex; gap: 8px; }
+
+  /* EMPTY */
+  .empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 3rem 2rem; text-align: center; color: var(--text3); gap: 10px; }
+  .empty-icon { font-size: 36px; opacity: 0.4; }
+  .empty-text { font-size: 13px; }
+
+  /* LOADING */
+  .loading-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; padding: 1.25rem 1.5rem; }
+  .skeleton-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r2); overflow: hidden; animation: pulse 1.5s ease-in-out infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+  .sk-cover { height: 72px; background: var(--surface2); }
+  .sk-body { padding: 36px 16px 16px; }
+  .sk-line { height: 11px; background: var(--surface3); border-radius: 6px; margin-bottom: 9px; }
+  .sk-short { width: 60%; }
+
+  @media (max-width: 600px) {
+    .loading-cards { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); padding: 1rem; }
+  }
+  @media (max-width: 400px) {
+    .loading-cards { grid-template-columns: 1fr; }
+  }
+
+  /* TOAST */
+  .toast-container { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 9999; display: flex; flex-direction: column; gap: 6px; align-items: center; pointer-events: none; width: 90%; max-width: 320px; }
+  .toast { background: var(--surface2); border: 1px solid var(--border2); border-radius: 12px; padding: 10px 16px; font-size: 12px; color: var(--text); display: flex; align-items: center; gap: 8px; animation: toastIn 0.3s ease; width: 100%; }
+  @keyframes toastIn { from { transform: translateY(10px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  .toast.success { border-color: var(--accent2); }
+  .toast.warning { border-color: var(--gold); }
+
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--surface3); border-radius: 2px; }
+  .content-area { min-height: 200px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">👤</div>
+  <div class="header-title">
+    <h1>Random User Explorer</h1>
+    <p>randomuser.me API</p>
+  </div>
+  <div class="header-stats">
+    <div class="stat-pill">Yuklangan: <span class="val" id="stat-loaded">0</span></div>
+    <div class="stat-pill">⭐ <span class="val" id="stat-fav">0</span></div>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('all')">Barchasi <span class="badge" id="tab-all-count">0</span></button>
+  <button class="tab" onclick="switchTab('favorites')">Sevimlilar ⭐ <span class="badge" id="tab-fav-count">0</span></button>
+</div>
+
+<div class="toolbar">
+  <div class="toolbar-row1">
+    <div class="search-box">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="search-input" placeholder="Ism, email, shahar..." oninput="filterUsers()">
+    </div>
+    <button class="btn btn-primary" id="fetch-btn" onclick="fetchUsers()">
+      <span id="fetch-icon">⚡</span> <span class="btn-text">Yangi</span>
+    </button>
+    <div class="view-toggle">
+      <button class="vt-btn active" id="vt-grid" onclick="setView('grid')" title="Grid">⊞</button>
+      <button class="vt-btn" id="vt-list" onclick="setView('list')" title="List">☰</button>
+    </div>
+  </div>
+  <div class="toolbar-row2">
+    <div class="selects-group">
+      <select id="filter-gender" onchange="filterUsers()">
+        <option value="">Jins: Barchasi</option>
+        <option value="male">♂ Erkak</option>
+        <option value="female">♀ Ayol</option>
+      </select>
+      <select id="filter-nat" onchange="filterUsers()">
+        <option value="">Millat: Barchasi</option>
+        <option value="US">🇺🇸 American</option>
+        <option value="GB">🇬🇧 British</option>
+        <option value="CA">🇨🇦 Canadian</option>
+        <option value="AU">🇦🇺 Australian</option>
+        <option value="DE">🇩🇪 German</option>
+        <option value="FR">🇫🇷 French</option>
+        <option value="ES">🇪🇸 Spanish</option>
+        <option value="BR">🇧🇷 Brazilian</option>
+        <option value="NO">🇳🇴 Norwegian</option>
+        <option value="NL">🇳🇱 Dutch</option>
+      </select>
+    </div>
+    <div class="count-wrap">
+      <label>Soni:</label>
+      <select id="count-select">
+        <option value="6">6</option>
+        <option value="12" selected>12</option>
+        <option value="24">24</option>
+        <option value="50">50</option>
+      </select>
+    </div>
+  </div>
+</div>
+
+<div class="content-area" id="content-area"></div>
+
+<div class="modal-overlay" id="modal" onclick="closeModal(event)">
+  <div class="modal" id="modal-inner">
+    <div class="modal-drag"></div>
+    <div class="modal-header">
+      <div>
+        <div style="font-size:14px;font-weight:700;" id="m-title">Foydalanuvchi</div>
+        <div style="font-size:11px;color:var(--text3);font-family:var(--mono);" id="m-nat"></div>
+      </div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-profile">
+      <div class="modal-avatar"><img id="m-photo" src="" alt=""></div>
+      <div class="modal-name" id="m-name"></div>
+      <div class="modal-username" id="m-username"></div>
+    </div>
+    <div class="modal-body">
+      <div class="modal-section">
+        <div class="modal-section-title">Shaxsiy ma'lumot</div>
+        <div class="modal-field"><div class="modal-field-icon">📧</div><div><div class="modal-field-label">Email</div><div class="modal-field-value" id="m-email"></div></div></div>
+        <div class="modal-field"><div class="modal-field-icon">📱</div><div><div class="modal-field-label">Telefon</div><div class="modal-field-value" id="m-phone"></div></div></div>
+        <div class="modal-field"><div class="modal-field-icon">🎂</div><div><div class="modal-field-label">Tug'ilgan sana</div><div class="modal-field-value" id="m-dob"></div></div></div>
+      </div>
+      <div class="modal-section">
+        <div class="modal-section-title">Joylashuv</div>
+        <div class="modal-field"><div class="modal-field-icon">🏠</div><div><div class="modal-field-label">Manzil</div><div class="modal-field-value" id="m-address"></div></div></div>
+        <div class="modal-field"><div class="modal-field-icon">🏙️</div><div><div class="modal-field-label">Shahar / Davlat</div><div class="modal-field-value" id="m-city"></div></div></div>
+      </div>
+      <div class="modal-section">
+        <div class="modal-section-title">Hisob</div>
+        <div class="modal-field"><div class="modal-field-icon">🔑</div><div><div class="modal-field-label">UUID</div><div class="modal-field-value" id="m-uuid" style="font-family:var(--mono);font-size:10px;word-break:break-all;"></div></div></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" id="m-fav-btn" onclick="toggleFavModal()" style="flex:1;">⭐ Sevimliga qo'sh</button>
+      <button class="btn btn-ghost" onclick="closeModal()">Yopish</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container" id="toast-container"></div>
+
+<script>
+let allUsers = [], favorites = [], currentView = 'grid', currentTab = 'all', currentModal = null;
+try { favorites = JSON.parse(localStorage.getItem('rux_favs') || '[]'); } catch(e) {}
+const natFlags = { US:'🇺🇸',GB:'🇬🇧',CA:'🇨🇦',AU:'🇦🇺',DE:'🇩🇪',FR:'🇫🇷',ES:'🇪🇸',BR:'🇧🇷',NO:'🇳🇴',NL:'🇳🇱',FI:'🇫🇮',DK:'🇩🇰',CH:'🇨🇭',MX:'🇲🇽',IR:'🇮🇷',NZ:'🇳🇿',TR:'🇹🇷' };
+function getFlag(n){ return natFlags[n]||'🌍'; }
+
+async function fetchUsers(){
+  const btn=document.getElementById('fetch-btn'), icon=document.getElementById('fetch-icon');
+  const count=document.getElementById('count-select').value;
+  const gender=document.getElementById('filter-gender').value;
+  const nat=document.getElementById('filter-nat').value;
+  btn.disabled=true; icon.innerHTML='<span class="spin">⟳</span>'; showLoading();
+  let url=`https://randomuser.me/api/?results=${count}&noinfo`;
+  if(gender) url+=`&gender=${gender}`;
+  if(nat) url+=`&nat=${nat}`;
+  try {
+    const res=await fetch(url), data=await res.json();
+    allUsers=data.results.map(u=>({...u,_id:u.login.uuid}));
+    updateStats(); renderUsers(); showToast('success',`✓ ${allUsers.length} ta foydalanuvchi yuklandi`);
+  } catch(e) {
+    document.getElementById('content-area').innerHTML=`<div class="empty-state"><div class="empty-icon">⚠️</div><div class="empty-text">Xato. Internet aloqasini tekshiring.</div></div>`;
+    showToast('warning','✗ Yuklashda xato');
+  }
+  btn.disabled=false; icon.textContent='⚡';
+}
+
+function showLoading(){
+  const count=parseInt(document.getElementById('count-select').value);
+  let html='<div class="loading-cards">';
+  for(let i=0;i<Math.min(count,6);i++) html+=`<div class="skeleton-card"><div class="sk-cover"></div><div class="sk-body"><div class="sk-line"></div><div class="sk-line sk-short"></div><div class="sk-line"></div></div></div>`;
+  document.getElementById('content-area').innerHTML=html+'</div>';
+}
+
+function getFilteredUsers(){
+  const q=document.getElementById('search-input').value.toLowerCase();
+  const gender=document.getElementById('filter-gender').value;
+  const nat=document.getElementById('filter-nat').value;
+  let users=currentTab==='favorites'?allUsers.filter(u=>favorites.includes(u._id)):allUsers;
+  return users.filter(u=>{
+    const name=`${u.name.first} ${u.name.last}`.toLowerCase();
+    return (!q||name.includes(q)||u.email.includes(q)||u.location.city.toLowerCase().includes(q))
+      &&(!gender||u.gender===gender)&&(!nat||u.nat===nat);
+  });
+}
+
+function filterUsers(){ renderUsers(); }
+
+function renderUsers(){
+  const users=getFilteredUsers(), area=document.getElementById('content-area');
+  document.getElementById('tab-all-count').textContent=allUsers.length;
+  document.getElementById('tab-fav-count').textContent=favorites.length;
+  if(!users.length){
+    const msg=currentTab==='favorites'&&!favorites.length?"Hali sevimli yo'q. ⭐ bosing!":"Hech narsa topilmadi.";
+    area.innerHTML=`<div class="empty-state"><div class="empty-icon">${currentTab==='favorites'?'⭐':'🔍'}</div><div class="empty-text">${msg}</div></div>`;
+    return;
+  }
+  area.innerHTML=currentView==='grid'
+    ?`<div class="grid-view">${users.map(cardHTML).join('')}</div>`
+    :`<div class="list-view">${users.map(rowHTML).join('')}</div>`;
+}
+
+function cardHTML(u){
+  const isFav=favorites.includes(u._id);
+  const bg=u.gender==='female'?'linear-gradient(135deg,#2a0d2e,#4a1040)':'linear-gradient(135deg,#0d1a3e,#1a2d5a)';
+  return `<div class="user-card ${isFav?'favorited':''}" onclick="openModal('${u._id}')">
+    <div class="card-cover">
+      <div class="card-cover-bg" style="background:${bg}"></div>
+      <div class="gender-badge gender-${u.gender}">${u.gender==='male'?'♂ Erkak':'♀ Ayol'}</div>
+      <button class="fav-btn ${isFav?'active':''}" onclick="toggleFav(event,'${u._id}')">${isFav?'⭐':'☆'}</button>
+      <div class="card-avatar"><img src="${u.picture.large}" alt="" loading="lazy"></div>
+    </div>
+    <div class="card-body">
+      <div class="card-name">${u.name.first} ${u.name.last}</div>
+      <div class="card-username">@${u.login.username}</div>
+      <div class="card-info">
+        <div class="info-row"><span class="info-icon">📧</span><span class="info-text">${u.email}</span></div>
+        <div class="info-row"><span class="info-icon">📍</span><span class="info-text">${u.location.city}, ${u.location.country}</span></div>
+        <div class="info-row"><span class="info-icon">📱</span><span class="info-text">${u.phone}</span></div>
+      </div>
+    </div>
+    <div class="card-footer">
+      <div style="display:flex;align-items:center;gap:5px;"><span class="nat-flag">${getFlag(u.nat)}</span><span class="nat-code">${u.nat}</span></div>
+      <div class="age-badge">${u.dob.age} yosh</div>
+    </div>
+  </div>`;
+}
+
+function rowHTML(u){
+  const isFav=favorites.includes(u._id);
+  return `<div class="user-row ${isFav?'favorited':''}" onclick="openModal('${u._id}')">
+    <div class="row-avatar"><img src="${u.picture.medium}" alt="" loading="lazy"></div>
+    <div class="row-info">
+      <div class="row-name">${u.name.first} ${u.name.last}</div>
+      <div class="row-sub">@${u.login.username} · ${u.email}</div>
+    </div>
+    <div class="row-meta">
+      <span>${getFlag(u.nat)} ${u.location.city}</span>
+      <span>${u.dob.age} yosh</span>
+      <span style="color:${u.gender==='male'?'var(--accent)':'var(--accent3)'};">${u.gender==='male'?'♂':'♀'}</span>
+    </div>
+    <button class="row-fav ${isFav?'active':''}" onclick="toggleFav(event,'${u._id}')">${isFav?'⭐':'☆'}</button>
+  </div>`;
+}
+
+function openModal(id){
+  const u=allUsers.find(x=>x._id===id); if(!u) return;
+  currentModal=u;
+  const isFav=favorites.includes(u._id);
+  document.getElementById('m-title').textContent=`${u.name.first} ${u.name.last}`;
+  document.getElementById('m-nat').textContent=`${getFlag(u.nat)} ${u.nat} · ${u.gender==='male'?'Erkak':'Ayol'}`;
+  document.getElementById('m-photo').src=u.picture.large;
+  document.getElementById('m-name').textContent=`${u.name.title} ${u.name.first} ${u.name.last}`;
+  document.getElementById('m-username').textContent=`@${u.login.username}`;
+  document.getElementById('m-email').textContent=u.email;
+  document.getElementById('m-phone').textContent=u.phone;
+  const dob=new Date(u.dob.date);
+  document.getElementById('m-dob').textContent=`${dob.toLocaleDateString('uz-UZ')} (${u.dob.age} yosh)`;
+  document.getElementById('m-address').textContent=`${u.location.street.number} ${u.location.street.name}`;
+  document.getElementById('m-city').textContent=`${u.location.city}, ${u.location.state}, ${u.location.country}`;
+  document.getElementById('m-uuid').textContent=u.login.uuid;
+  const fb=document.getElementById('m-fav-btn');
+  fb.textContent=isFav?"⭐ Sevimlilardan olib tashlash":"☆ Sevimliga qo'sh";
+  fb.style.color=isFav?'var(--gold)':'';
+  document.getElementById('modal').classList.add('open');
+}
+
+function closeModal(e){
+  if(!e||e.target===document.getElementById('modal')){
+    document.getElementById('modal').classList.remove('open'); currentModal=null;
+  }
+}
+
+function toggleFavModal(){
+  if(!currentModal) return;
+  toggleFavById(currentModal._id);
+  const isFav=favorites.includes(currentModal._id);
+  const fb=document.getElementById('m-fav-btn');
+  fb.textContent=isFav?"⭐ Sevimlilardan olib tashlash":"☆ Sevimliga qo'sh";
+  fb.style.color=isFav?'var(--gold)':'';
+  renderUsers();
+}
+
+function toggleFav(e,id){ e.stopPropagation(); toggleFavById(id); renderUsers(); }
+
+function toggleFavById(id){
+  const idx=favorites.indexOf(id);
+  if(idx===-1){ favorites.push(id); showToast('success',"⭐ Sevimlilarga qo'shildi"); }
+  else { favorites.splice(idx,1); showToast('warning','Sevimlilardan olib tashlandi'); }
+  try{ localStorage.setItem('rux_favs',JSON.stringify(favorites)); }catch(e){}
+  updateStats();
+}
+
+function updateStats(){
+  document.getElementById('stat-loaded').textContent=allUsers.length;
+  document.getElementById('stat-fav').textContent=favorites.length;
+  document.getElementById('tab-fav-count').textContent=favorites.length;
+  document.getElementById('tab-all-count').textContent=allUsers.length;
+}
+
+function switchTab(tab){
+  currentTab=tab;
+  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',(i===0&&tab==='all')||(i===1&&tab==='favorites')));
+  renderUsers();
+}
+
+function setView(v){
+  currentView=v;
+  document.getElementById('vt-grid').classList.toggle('active',v==='grid');
+  document.getElementById('vt-list').classList.toggle('active',v==='list');
+  renderUsers();
+}
+
+function showToast(type,msg){
+  const c=document.getElementById('toast-container'), t=document.createElement('div');
+  t.className=`toast ${type}`; t.textContent=msg; c.appendChild(t);
+  setTimeout(()=>t.remove(),3000);
+}
+
+fetchUsers();
+</script>
+</body>
+</html>

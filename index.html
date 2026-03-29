@@ -1,0 +1,133 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+ <!-- Adding media -->
+  <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
+<!-- Linking CSS -->
+ <link rel="stylesheet" href="style/style.css">
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">👤</div>
+  <div class="header-title">
+    <h1>Random User Explorer</h1>
+    <p>randomuser.me API</p>
+  </div>
+  <div class="header-stats">
+    <div class="stat-pill">Yuklangan: <span class="val" id="stat-loaded">0</span></div>
+    <div class="stat-pill">Sevimli: <span class="val" id="stat-fav">0</span></div>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('all')">Barchasi <span class="badge" id="tab-all-count">0</span></button>
+  <button class="tab" onclick="switchTab('favorites')">Sevimlilar ⭐ <span class="badge" id="tab-fav-count">0</span></button>
+</div>
+
+<div class="toolbar">
+  <div class="search-box">
+    <span class="search-icon">🔍</span>
+    <input type="text" id="search-input" placeholder="Ism, email yoki shahar bo'yicha..." oninput="filterUsers()">
+  </div>
+  <select id="filter-gender" onchange="filterUsers()">
+    <option value="">Jins: Barchasi</option>
+    <option value="male">Erkak</option>
+    <option value="female">Ayol</option>
+  </select>
+  <select id="filter-nat" onchange="filterUsers()">
+    <option value="">Millat: Barchasi</option>
+    <option value="US">🇺🇸 American</option>
+    <option value="GB">🇬🇧 British</option>
+    <option value="CA">🇨🇦 Canadian</option>
+    <option value="AU">🇦🇺 Australian</option>
+    <option value="DE">🇩🇪 German</option>
+    <option value="FR">🇫🇷 French</option>
+    <option value="ES">🇪🇸 Spanish</option>
+    <option value="BR">🇧🇷 Brazilian</option>
+    <option value="NO">🇳🇴 Norwegian</option>
+    <option value="NL">🇳🇱 Dutch</option>
+  </select>
+  <div class="count-wrap">
+    <label>Soni:</label>
+    <select id="count-select">
+      <option value="6">6</option>
+      <option value="12" selected>12</option>
+      <option value="24">24</option>
+      <option value="50">50</option>
+    </select>
+  </div>
+  <button class="btn btn-primary" id="fetch-btn" onclick="fetchUsers()">
+    <span id="fetch-icon">⚡</span> Yangi olish
+  </button>
+  <div class="view-toggle">
+    <button class="vt-btn active" id="vt-grid" onclick="setView('grid')" title="Grid">⊞</button>
+    <button class="vt-btn" id="vt-list" onclick="setView('list')" title="List">☰</button>
+  </div>
+</div>
+
+<div class="content-area" id="content-area"></div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modal" onclick="closeModal(event)">
+  <div class="modal" id="modal-inner">
+    <div class="modal-header">
+      <div>
+        <div style="font-size:15px;font-weight:700;" id="m-title">Foydalanuvchi</div>
+        <div style="font-size:11px;color:var(--text3);font-family:var(--mono);" id="m-nat"></div>
+      </div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-profile">
+      <div class="modal-avatar"><img id="m-photo" src="" alt=""></div>
+      <div class="modal-name" id="m-name"></div>
+      <div class="modal-username" id="m-username"></div>
+    </div>
+    <div class="modal-body">
+      <div class="modal-section">
+        <div class="modal-section-title">Shaxsiy ma'lumot</div>
+        <div class="modal-field">
+          <div class="modal-field-icon">📧</div>
+          <div><div class="modal-field-label">Email</div><div class="modal-field-value" id="m-email"></div></div>
+        </div>
+        <div class="modal-field">
+          <div class="modal-field-icon">📱</div>
+          <div><div class="modal-field-label">Telefon</div><div class="modal-field-value" id="m-phone"></div></div>
+        </div>
+        <div class="modal-field">
+          <div class="modal-field-icon">🎂</div>
+          <div><div class="modal-field-label">Tug'ilgan sana</div><div class="modal-field-value" id="m-dob"></div></div>
+        </div>
+      </div>
+      <div class="modal-section">
+        <div class="modal-section-title">Joylashuv</div>
+        <div class="modal-field">
+          <div class="modal-field-icon">🏠</div>
+          <div><div class="modal-field-label">Manzil</div><div class="modal-field-value" id="m-address"></div></div>
+        </div>
+        <div class="modal-field">
+          <div class="modal-field-icon">🏙️</div>
+          <div><div class="modal-field-label">Shahar / Davlat</div><div class="modal-field-value" id="m-city"></div></div>
+        </div>
+      </div>
+      <div class="modal-section">
+        <div class="modal-section-title">Hisoblanish</div>
+        <div class="modal-field">
+          <div class="modal-field-icon">🔑</div>
+          <div><div class="modal-field-label">UUID</div><div class="modal-field-value" id="m-uuid" style="font-family:var(--mono);font-size:11px;word-break:break-all;"></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" id="m-fav-btn" onclick="toggleFavModal()" style="flex:1;">⭐ Sevimliga qo'sh</button>
+      <button class="btn btn-ghost" onclick="closeModal()">Yopish</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container" id="toast-container"></div>
+<script src="JavaScript/script.js"></script>
+</body>
+</html>
